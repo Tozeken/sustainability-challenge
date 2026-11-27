@@ -19,3 +19,4 @@ EV_input = EV_input.drop(EV_input.index[0])
 EV_input.columns = a
 
 EV_input = EV_input.fillna(0)
+EV_input = EV_input.rename(index = {"Number of vehicles in the fleet (1)" : "Stock", "Inflow (2)" : "Inflow", "Outflow (3)" : "Ouflow"})
