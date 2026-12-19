@@ -18,8 +18,6 @@ months = 10 #Months in the RVO database, currently 10 (Jan-Oct)
 def EV_data_prep(df):
     if type(df.iloc[1,2]) == str:
         df = df.set_index([0,1,2])
-    else:
-        df = df.set_index([0,1]) #To account for the fact buses have no segments
     df = df.drop(df.columns[-5:], axis = 1)
     Materials = np.array(df.iloc[0])
     df = df.drop(df.index[0])
@@ -73,11 +71,23 @@ for i in Materials:
             dotproduct += material_intensities.loc[j,i] * battery_chemistry[j]
     pEV_material_intensity[i] = dotproduct
 
+#Right now, material intensities are the same for all vehicle types
+lcEV_material_intensity = pEV_material_intensity
+hcEV_material_intensity = pEV_material_intensity
+busEV_material_intensity= pEV_material_intensity
 
 Powertrain = ["BEV", "FCEV", "PHEV"]
+
 pEV_Segment = ["A", "B", "C", "D", "E"]
+lcEV_Segment = ["Small", "Medium", "Big", "Extra big", "Pick-up"]
+hcEV_Segment = ["Heavy duty vehicles Small", "Heavy duty vehicles Medium", "Heavy duty vehicles Big", "Tractor Normal",	"Tractor Heavy", "Heavy duty vehicles Heavy-special"]
+busEV_Segment = ["Bus"]
 Flowtype = ["Inflow", "Outflow", "Stock"]
+
 pEV_capacity = pd.Series([33.6, 53.5, 84, 81, 100,0,0,0,0,0,0.8, 5, 15, 25,0.11332], index = pd.MultiIndex.from_product([Powertrain,pEV_Segment]))
+lcEV_capacity = pd.Series([50,70,75,84.4,80,0,0,0,0,0,19.7, 14.8, 16.5, 16.5,11.8], index = pd.MultiIndex.from_product([Powertrain,lcEV_Segment]))
+hcEV_capacity = pd.Series([80,160,350,550,600,500,0,0,0,0,0,0,0.8,2,0,60,60,0], index = pd.MultiIndex.from_product([Powertrain,hcEV_Segment]))
+busEV_capacity = pd.Series([250, 0, 0], index = pd.MultiIndex.from_product([Powertrain,busEV_Segment])) #Neither PHEV or FCEV are really added to stock anymore and data has been difficult to find
 
 def EV_MFA_to_materials(EV_data, Subtypes, capacities, material_intensities):
     df_materials = pd.DataFrame(index = pd.MultiIndex.from_product([Flowtype, Powertrain, Subtypes], names = ["Flow/Stock", "Powertrain", "Segment"]), columns = Materials)
@@ -89,4 +99,6 @@ def EV_MFA_to_materials(EV_data, Subtypes, capacities, material_intensities):
     return df_materials
 
 pEV_CRMs = EV_MFA_to_materials(pEV_2026, pEV_Segment, pEV_capacity, pEV_material_intensity)
-
+lcEV_CRMs = EV_MFA_to_materials(lcEV_2026, lcEV_Segment, lcEV_capacity, lcEV_material_intensity)
+hcEV_CRMs = EV_MFA_to_materials(hcEV_2026, hcEV_Segment, hcEV_capacity, hcEV_material_intensity)
+busEV_CRMs = EV_MFA_to_materials(busEV_2026, busEV_Segment, busEV_capacity, busEV_material_intensity)
